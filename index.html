@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>p-n Junction Biasing Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+
+  <!-- Background ambience -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <nav class="navbar glass">
+    <div class="nav-left">
+      <div class="nav-logo">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="5" cy="10" r="3" fill="var(--accent-green)" opacity="0.9"/>
+          <circle cx="15" cy="10" r="3" fill="var(--accent-blue)" opacity="0.9"/>
+          <rect x="7" y="9" width="6" height="2" fill="var(--accent-purple)" opacity="0.7"/>
+        </svg>
+        <span class="nav-title">p-n Simulator</span>
+      </div>
+      <span class="nav-badge">Unit 2 — Semiconductor Physics</span>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher">
+        <button class="theme-btn active" data-theme="dark" title="Dark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="theme-btn" data-theme="minimal" title="Minimal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </button>
+        <button class="theme-btn" data-theme="glass" title="Glass">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Layout -->
+  <main class="main-container">
+
+    <!-- Left Panel — Controls -->
+    <aside class="panel glass panel-controls">
+      <div class="panel-header">
+        <span class="panel-label">Configuration</span>
+      </div>
+
+      <!-- Bias Mode -->
+      <div class="control-group">
+        <div class="group-label">Bias Mode</div>
+        <div class="bias-toggle">
+          <button class="bias-btn active" id="btn-fwd" onclick="setBias('forward')">
+            <span class="bias-dot dot-fwd"></span>Forward
+          </button>
+          <button class="bias-btn" id="btn-zero" onclick="setBias('zero')">
+            <span class="bias-dot dot-zero"></span>Zero
+          </button>
+          <button class="bias-btn" id="btn-rev" onclick="setBias('reverse')">
+            <span class="bias-dot dot-rev"></span>Reverse
+          </button>
+        </div>
+      </div>
+
+      <!-- Voltage Slider -->
+      <div class="control-group">
+        <div class="group-label">
+          Applied Voltage
+          <span class="group-value" id="voltLabel">0.40 V</span>
+        </div>
+        <div class="slider-wrap">
+          <span class="slider-tick">−5V</span>
+          <input type="range" class="slider" id="voltSlider" min="-5" max="0.7" step="0.05" value="0.4" oninput="onVoltChange(this.value)" />
+          <span class="slider-tick">+0.7V</span>
+        </div>
+        <div class="slider-track-labels">
+          <span>Reverse</span><span>Zero</span><span>Forward</span>
+        </div>
+      </div>
+
+      <!-- Temperature Slider -->
+      <div class="control-group">
+        <div class="group-label">
+          Temperature
+          <span class="group-value" id="tempLabel">300 K</span>
+        </div>
+        <div class="slider-wrap">
+          <span class="slider-tick">200K</span>
+          <input type="range" class="slider" id="tempSlider" min="200" max="500" step="10" value="300" oninput="onTempChange(this.value)" />
+          <span class="slider-tick">500K</span>
+        </div>
+      </div>
+
+      <!-- Material -->
+      <div class="control-group">
+        <div class="group-label">Semiconductor Material</div>
+        <div class="material-cards">
+          <div class="mat-card active" data-mat="Si" onclick="onMatChange('Si')">
+            <span class="mat-symbol">Si</span>
+            <span class="mat-name">Silicon</span>
+            <span class="mat-eg">1.12 eV</span>
+          </div>
+          <div class="mat-card" data-mat="Ge" onclick="onMatChange('Ge')">
+            <span class="mat-symbol">Ge</span>
+            <span class="mat-name">Germanium</span>
+            <span class="mat-eg">0.67 eV</span>
+          </div>
+          <div class="mat-card" data-mat="GaAs" onclick="onMatChange('GaAs')">
+            <span class="mat-symbol">GaAs</span>
+            <span class="mat-name">Gallium Arsenide</span>
+            <span class="mat-eg">1.42 eV</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Metrics -->
+      <div class="control-group">
+        <div class="group-label">Live Metrics</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Current (I)</div>
+            <div class="metric-value mono" id="m-current">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Depletion W</div>
+            <div class="metric-value mono" id="m-depletion">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Barrier (Vbi−V)</div>
+            <div class="metric-value mono" id="m-barrier">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Thermal Vt</div>
+            <div class="metric-value mono" id="m-vt">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Tags -->
+      <div class="status-tags" id="statusTags"></div>
+    </aside>
+
+    <!-- Right Panel — Visualizations -->
+    <section class="panel-viz">
+
+      <!-- Tabs -->
+      <div class="viz-tabs glass">
+        <button class="vtab active" id="tab-junction" onclick="setTab('junction')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          Junction
+        </button>
+        <button class="vtab" id="tab-band" onclick="setTab('band')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Energy Band
+        </button>
+        <button class="vtab" id="tab-iv" onclick="setTab('iv')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+          I-V Curve
+        </button>
+      </div>
+
+      <!-- Main Canvas Card -->
+      <div class="viz-card glass" id="mainVizCard">
+        <div class="canvas-region">
+          <canvas id="mainCanvas"></canvas>
+        </div>
+        <div class="viz-legend" id="vizLegend"></div>
+      </div>
+
+      <!-- Carrier Profile -->
+      <div class="viz-card glass viz-card-sm">
+        <div class="viz-card-header">
+          <span class="viz-card-title">Carrier Concentration Profile</span>
+          <span class="viz-card-sub" id="carrierSub">Minority carrier injection across junction</span>
+        </div>
+        <div class="canvas-region canvas-sm">
+          <canvas id="carrierCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Info Row -->
+      <div class="info-row">
+        <div class="info-chip glass">
+          <span class="chip-key">Model</span>
+          <span class="chip-val">Shockley Ideal Diode</span>
+        </div>
+        <div class="info-chip glass">
+          <span class="chip-key">I₀ (saturation)</span>
+          <span class="chip-val mono">1 nA</span>
+        </div>
+        <div class="info-chip glass">
+          <span class="chip-key">Ideality factor</span>
+          <span class="chip-val mono">η = 1</span>
+        </div>
+        <div class="info-chip glass">
+          <span class="chip-key">Material</span>
+          <span class="chip-val mono" id="chipMat">Si</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
